@@ -1,0 +1,37 @@
+{
+  "name": "dabbasa",
+  "version": "3.0.1",
+  "description": "Turn images into a PDF, fully in your browser and offline. Nothing is uploaded.",
+  "private": true,
+  "type": "module",
+  "author": "Ahmed Khaled",
+  "license": "GPL-3.0-or-later",
+  "homepage": "https://ahmedelbedfy.github.io/dabbasa/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AhmedElbedfy/dabbasa.git"
+  },
+  "bugs": "https://github.com/AhmedElbedfy/dabbasa/issues",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "check:notes": "node tools/check-notes.mjs",
+    "build:portable": "tsc --noEmit && vite build --mode portable"
+  },
+  "dependencies": {
+    "pdf-lib": "1.17.1"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.12",
+    "jsdom": "31.3.0",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run build:portable
+      - run: node tools/check-portable.mjs
+      - name: Downloads hold no visit counter
+        run: |
+          node tools/check-visits.mjs dist off
+          node tools/check-visits.mjs dist-portable off
+      - name: The online copy counts visits and says so
+        env:
+          DABBASA_VISITS_URL: https://stats.example.com
+          DABBASA_VISITS_ACCOUNT: abcdefghij0123456789
+        run: |
+          npm run build
+          node tools/check-visits.mjs dist on
+      - name: A change inside a file reaches saved copies
+        env:
+          DABBASA_VISITS_ACCOUNT: abcdefghij0123456789
+        run: |
+          cp dist/sw.js "$RUNNER_TEMP/sw.js"
+          DABBASA_VISITS_URL=https://stats.example.com npm run build
+          cmp dist/sw.js "$RUNNER_TEMP/sw.js" || { echo "the same build must give the same sw.js"; exit 1; }
+          DABBASA_VISITS_URL=https://moved.example.com npm run build
+          if cmp -s dist/sw.js "$RUNNER_TEMP/sw.js"; then echo "sw.js did not change"; exit 1; fi
+      - name: Notes and changelog are up to date
+        run: node tools/check-notes.mjs ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Dependency vulnerabilities
+        run: npm audit --audit-level=moderate
+      - name: Secret scan
+        uses: gitleaks/gitleaks-action@e0c47f4f8be36e29cdc102c57e68cb5cbf0e8d1e # v3.0.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

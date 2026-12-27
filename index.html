@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>%SEARCH_TITLE% | %APP_NAME%</title>
+  <meta name="description" content="%SEARCH_DESCRIPTION%">
+  <meta name="theme-color" content="%THEME_COLOR%">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="./icons/favicon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <script src="./boot.js"></script>
+  <script type="module" src="./src/main.ts"></script>
+</head>
+<body>
+  <a class="skip" href="#images" data-i18n="skip">Skip to images</a>
+  <header class="topbar">
+    <a class="brand" href="./" data-i18n-aria="app.name">
+      <img src="./icons/icon.svg" alt="" width="40" height="40">
+      <strong data-i18n="app.name">%APP_NAME%</strong>
+    </a>
+    <nav class="top-actions">
+      <button type="button" class="ghost" id="how-open" data-i18n="nav.how">How it works</button>
+      <a class="ghost" href="./docs/" data-i18n="nav.docs">Guide</a>
+      <button type="button" class="ghost lang" id="lang-toggle" data-i18n-aria="nav.lang" title="العربية / English">
+        <span class="to-ar" lang="ar" aria-hidden="true">عربي</span><span class="to-en" lang="en" aria-hidden="true">English</span>
+      </button>
+      <button type="button" class="ghost icon-only" id="theme-toggle">
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="t-auto"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" class="fill"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="t-light"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg viewBox="0 0 24 24" aria-hidden="true" class="t-dark"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <main class="layout">
+    <section class="images" id="images" aria-labelledby="images-title">
+      <div class="dropzone" id="dropzone">
+        <div class="empty" id="empty">
+          <div class="empty-art" data-stapler></div>
+          <div class="empty-text">
+            <h1 id="images-title" data-i18n="empty.title">Staple your photos into one PDF</h1>
+            <p data-i18n="empty.body">They stay on your device. Nothing is uploaded.</p>
+            <div class="empty-actions">
+              <label class="button primary big">
+                <input type="file" id="file-input" multiple class="visually-hidden">
+                <span data-i18n="add.choose">Choose images</span>
+              </label>
+              <label class="button big camera">
+                <input type="file" id="camera-input" accept="image/*" capture="environment" class="visually-hidden">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="add.camera">Take a photo</span>
+              </label>
+            </div>
+            <p class="hint"><span class="hint-pc" data-i18n="add.hint"></span><span data-i18n="add.formats"></span></p>
+          </div>
+        </div>
+
+        <div class="toolbar" id="toolbar" hidden>
+          <strong id="count" aria-live="polite"></strong>
+          <label class="button small">
+            <input type="file" id="file-input-more" multiple class="visually-hidden">
+            <span data-i18n="add.more">Add more</span>
+          </label>
+          <label class="button small camera">
+            <input type="file" id="camera-input-more" accept="image/*" capture="environment" class="visually-hidden">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span data-i18n="add.camera">Take a photo</span>
+          </label>
+          <label class="select-inline">
+            <span data-i18n="list.sort" class="visually-hidden">Sort</span>
+            <select id="sort">
+              <option value="" data-i18n="sort.manual">Your order</option>
+              <option value="name" data-i18n="sort.name">By name</option>
+              <option value="date" data-i18n="sort.date">By date</option>
+              <option value="size" data-i18n="sort.size">By size</option>
+              <option value="reverse" data-i18n="list.reverse">Reverse order</option>
+            </select>
+          </label>
+          <span class="spacer"></span>
+          <button type="button" class="icon-btn" id="undo" data-i18n-aria="toast.undo" data-i18n-title="toast.undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+          <button type="button" class="icon-btn" id="redo" data-i18n-aria="list.redo" data-i18n-title="list.redo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button>
+          <button type="button" class="icon-btn danger" id="clear" data-i18n-aria="list.clear" data-i18n-title="list.clear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button>
+        </div>
+
+        <ol class="grid" id="grid" aria-labelledby="count"></ol>
+      </div>
+      <div class="drop-overlay" id="drop-overlay" hidden><span data-i18n="drop.overlay">Drop to add</span></div>
+    </section>
+
+    <aside class="panel" aria-labelledby="settings-title">
+      <h2 id="settings-title" data-i18n="preset.title">What are you making?</h2>
+      <div class="presets" role="group" aria-labelledby="settings-title">
+        <button type="button" class="preset" data-preset="document" aria-pressed="false">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="4" width="28" height="40" rx="3" class="sheet"/><path d="M16 14h16M16 21h16M16 28h16M16 35h9"/></svg>
+          <strong data-i18n="preset.document">Document</strong>
+          <small data-i18n="preset.documentHint">One image per A4 page</small>
+        </button>
+        <button type="button" class="preset" data-preset="scan" aria-pressed="false">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="4" width="28" height="40" rx="3" class="sheet"/><path d="M16 13h16M16 20h9"/><path d="M29 20l2.6 6.4L38 29l-6.4 2.6L29 38l-2.6-6.4L20 29l6.4-2.6z" class="spark"/></svg>
+          <strong data-i18n="preset.scan">Clean scan</strong>
+          <small data-i18n="preset.scanHint">White paper, no shadows</small>
+        </button>
+        <button type="button" class="preset" data-preset="card" aria-pressed="false">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="4" width="28" height="40" rx="3" class="sheet"/><rect x="14" y="9" width="20" height="13" rx="2" class="pic"/><rect x="14" y="26" width="20" height="13" rx="2" class="pic"/><circle cx="19" cy="15.5" r="2.5" class="dot"/><path d="M25 14h5M25 18h5M18 31h12M18 35h7" class="on-pic"/></svg>
+          <strong data-i18n="preset.card">ID card</strong>
+          <small data-i18n="preset.cardHint">Both sides on one page</small>
+        </button>
+        <button type="button" class="preset" data-preset="photos" aria-pressed="false">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="9" width="38" height="30" rx="3" class="pic"/><circle cx="15" cy="18" r="3.5" class="dot"/><path d="M5 36l12-11 8 7 8-10 10 9v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3z" class="hill"/></svg>
+          <strong data-i18n="preset.photos">Photos</strong>
+          <small data-i18n="preset.photosHint">Full size, no borders</small>
+        </button>
+      </div>
+      <form id="settings" class="settings" autocomplete="off">
+        <fieldset class="chips segments">
+          <legend data-i18n="settings.quality">File size</legend>
+          <label><input type="radio" name="quality" value="small"><span class="chip" data-i18n="quality.small">Small</span></label>
+          <label><input type="radio" name="quality" value="balanced"><span class="chip" data-i18n="quality.balanced">Balanced</span></label>
+          <label><input type="radio" name="quality" value="original"><span class="chip" data-i18n="quality.original">Best</span></label>
+          <small class="quality-hint" data-i18n="quality.hint"></small>
+        </fieldset>
+        <label class="full"><span data-i18n="settings.fileName">File name</span>
+          <span class="with-suffix"><input name="fileName" type="text" maxlength="120" spellcheck="false" dir="auto"><span dir="ltr">.pdf</span></span>
+        </label>
+        <details class="doc-details">
+          <summary data-i18n="settings.more">More options</summary>
+          <div class="more-grid">
+            <div class="switches">
+              <label class="switch"><input type="checkbox" name="clean"><span data-i18n="settings.clean">Clean scan: whiten paper</span></label>
+              <label class="switch"><input type="checkbox" name="grayscale"><span data-i18n="settings.grayscale">Black and white</span></label>
+              <label class="switch"><input type="checkbox" name="pageNumbers"><span data-i18n="settings.pageNumbers">Page numbers</span></label>
+            </div>
+        <fieldset class="chips" data-name="perPage">
+          <legend data-i18n="settings.perPage">Images per page</legend>
+          <label><input type="radio" name="perPage" value="1"><span class="chip"><svg viewBox="0 0 20 24" aria-hidden="true"><rect x="2" y="2" width="16" height="20" rx="1.5"/><rect x="5" y="6" width="10" height="12" class="fill"/></svg>1</span></label>
+          <label><input type="radio" name="perPage" value="2"><span class="chip"><svg viewBox="0 0 20 24" aria-hidden="true"><rect x="2" y="2" width="16" height="20" rx="1.5"/><rect x="5" y="5" width="10" height="6" class="fill"/><rect x="5" y="13" width="10" height="6" class="fill"/></svg>2</span></label>
+          <label><input type="radio" name="perPage" value="4"><span class="chip"><svg viewBox="0 0 20 24" aria-hidden="true"><rect x="2" y="2" width="16" height="20" rx="1.5"/><rect x="5" y="5" width="4.5" height="6" class="fill"/><rect x="10.5" y="5" width="4.5" height="6" class="fill"/><rect x="5" y="13" width="4.5" height="6" class="fill"/><rect x="10.5" y="13" width="4.5" height="6" class="fill"/></svg>4</span></label>
+        </fieldset>
+        <label><span data-i18n="settings.pageSize">Page size</span>
+          <select name="pageSize">
+            <option value="A4">A4</option>
+            <option value="Letter">Letter</option>
+            <option value="Legal">Legal</option>
+            <option value="A3">A3</option>
+            <option value="A5">A5</option>
+            <option value="fit" data-i18n="size.fit">Same as image</option>
+          </select>
+        </label>
+        <label><span data-i18n="settings.orientation">Orientation</span>
+          <select name="orientation">
+            <option value="auto" data-i18n="orient.auto">Automatic</option>
+            <option value="portrait" data-i18n="orient.portrait">Portrait</option>
+            <option value="landscape" data-i18n="orient.landscape">Landscape</option>
+          </select>
+        </label>
+        <label><span data-i18n="settings.margin">Margin</span>
+          <select name="marginMm">
+            <option value="0" data-i18n="margin.none">None</option>
+            <option value="5" data-i18n="margin.small">5 mm</option>
+            <option value="10" data-i18n="margin.normal">10 mm</option>
+            <option value="20" data-i18n="margin.wide">20 mm</option>
+          </select>
+        </label>
+        <label><span data-i18n="settings.fit">Image fit</span>
+          <select name="fit">
+            <option value="contain" data-i18n="fit.contain">Whole image</option>
+            <option value="cover" data-i18n="fit.cover">Fill the page (trims edges)</option>
+          </select>
+        </label>
+          <label class="full"><span data-i18n="settings.docTitle">Title (optional)</span><input name="title" type="text" maxlength="200" dir="auto"></label>
+          <label class="full"><span data-i18n="settings.author">Author (optional)</span><input name="author" type="text" maxlength="120" dir="auto"></label>
+          </div>
+        </details>
+      </form>
+
+      <div class="preview" id="preview" aria-hidden="true"></div>
+      <p class="summary" id="summary"></p>
+
+      <div class="make-bar">
+        <button type="button" class="button primary big" id="make" disabled>
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="staple"><path d="M5 17V9a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v8"/></svg>
+          <span id="make-label" data-i18n="action.make">Staple into one PDF</span>
+        </button>
+        <progress id="progress" max="1" value="0" hidden></progress>
+      </div>
+    </aside>
+  </main>
+
+  <section class="about" id="about" aria-labelledby="about-title">
+    <h2 id="about-title" data-i18n="about.title">Free image to PDF converter that keeps your photos private</h2>
+    <p data-i18n="about.lead">Dabbasa joins JPG, PNG, WebP and other pictures into one PDF, right in your browser. No upload, no sign-up, no watermark.</p>
+    <div class="about-grid">
+      <div><h3 data-i18n="about.howTitle">How to turn images into a PDF</h3>
+        <ol>
+          <li data-i18n="about.step1">Choose your images, drop them on the page, or paste a screenshot.</li>
+          <li data-i18n="about.step2">Drag them into order, then tap what you are making: a document, a clean scan, an ID card or photos.</li>
+          <li data-i18n="about.step3">Press Staple, then download or share the file.</li>
+        </ol></div>
+      <div><h3 data-i18n="about.useTitle">What people use it for</h3>
+        <ul>
+          <li data-i18n="about.use1">Scanned documents, contracts and receipts in one file</li>
+          <li data-i18n="about.use2">Both sides of an ID card on one A4 page</li>
+          <li data-i18n="about.use3">Homework, notes and whiteboard photos</li>
+        </ul></div>
+      <div><h3 data-i18n="about.privateTitle">Why it is private</h3>
+        <p data-i18n="about.private">Your images are never sent to a server. It keeps working with the internet switched off, and the code is open source.</p></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span><span data-i18n="app.name">%APP_NAME%</span> %APP_VERSION%</span>
+    <span>·</span>
+    <span data-i18n="footer.by">Made by</span> <a href="%AUTHOR_URL%" rel="noopener noreferrer" target="_blank">%AUTHOR%</a>
+    <span>·</span>
+    <a href="%REPO_URL%" rel="noopener noreferrer" target="_blank" data-i18n="footer.source">Source code</a>
+    <span>·</span>
+    <span>GPL-3.0</span>
+    <span>·</span>
+    <a href="./ar/" lang="ar" dir="rtl" hreflang="ar">تحويل الصور إلى PDF</a>
+  </footer>
+
+  <dialog id="result" class="dialog" aria-labelledby="result-title">
+    <div class="result-art" data-stapler></div>
+    <h2 id="result-title" data-i18n="result.title">Stapled! Your PDF is ready</h2>
+    <p id="result-summary"></p>
+    <div class="dialog-actions">
+      <button type="button" class="button primary" id="result-download" data-i18n="result.download">Download</button>
+      <button type="button" class="button" id="result-share" data-i18n="result.share" hidden>Share</button>
+      <button type="button" class="button" id="result-open" data-i18n="result.open">Open</button>
+    </div>
+    <form method="dialog"><button class="link" data-i18n="result.close">Close</button></form>
+  </dialog>
+
+  <dialog id="how" class="dialog wide" aria-labelledby="how-title">
+    <h2 id="how-title" data-i18n="how.title">How it works</h2>
+    <ul class="how-list">
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg><p data-i18n="how.p1"></p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><path d="M3 3l18 18"/></svg><p data-i18n="how.p2"></p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><p data-i18n="how.p3"></p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 15l5-5 5 5 3-3 5 5"/></svg><p data-i18n="how.p4"></p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg><p data-i18n="how.p5"></p></li>
+      <li><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg><p data-i18n="how.p6"></p></li>
+    </ul>
+    <div class="dialog-actions">
+      <a class="button" href="./docs/privacy.html" data-i18n="how.docs">Read the full guide</a>
+      <form method="dialog"><button class="button primary" data-i18n="result.close">Close</button></form>
+    </div>
+  </dialog>
+
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+{
+  "name": "Dabbasa",
+  "tagline": "Photos to one PDF",
+  "description": "Turn photos and scans into one tidy PDF. Works offline, and your images never leave your device.",
+  "themeColor": "#E5352B",
+  "backgroundColor": "#ffffff",
+  "repo": "https://github.com/AhmedElbedfy/dabbasa",
+  "author": "Ahmed Khaled",
+  "authorUrl": "https://eg.linkedin.com/in/ahmedelbedfy",
+  "siteUrl": "https://ahmedelbedfy.github.io/dabbasa/",
+  "searchTitle": "Image to PDF converter: free, private, works offline",
+  "searchDescription": "Turn JPG, PNG, WebP and phone photos into one PDF for free. Runs in your browser and offline: no upload, no sign-up, no watermark. English and Arabic.",
+  "googleSiteVerification": "",
+  "bingSiteVerification": ""
+}

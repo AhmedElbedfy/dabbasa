@@ -1,0 +1,72 @@
+name: Release
+
+# Pushing a tag such as v2.0.0, or publishing a release with a new tag on
+# GitHub, builds the app, zips it, writes a SHA-256 file and attaches both to
+# the release, with notes from CHANGELOG.md.
+on:
+  push:
+    tags: ['v*.*.*']
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+# A tag push and the release it belongs to fire together: run once per tag.
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - name: Tag matches package version
+        run: test "v$(node -p "require('./package.json').version")" = "$GITHUB_REF_NAME"
+      - run: npm run build
+      - run: npm run build:portable
+      - run: node tools/check-portable.mjs
+      - name: Downloads hold no visit counter
+        run: |
+          node tools/check-visits.mjs dist off
+          node tools/check-visits.mjs dist-portable off
+      - name: Zip and checksum
+        run: |
+          name="dabbasa-${GITHUB_REF_NAME}"
+          mkdir -p "pkg/Dabbasa"
+          cp dist-portable/index.html "pkg/Dabbasa/Dabbasa.html"
+          cp -r dist "pkg/Dabbasa/for-web-servers"
+          sed "s/{{VERSION}}/${GITHUB_REF_NAME#v}/" tools/release-readme.txt > "pkg/Dabbasa/README.txt"
+          cp LICENSE "pkg/Dabbasa/LICENSE.txt"
+          (cd pkg && zip -qr "../${name}.zip" Dabbasa)
+          sha256sum "${name}.zip" > "${name}.zip.sha256"
+          cat "${name}.zip.sha256"
+          unzip -l "${name}.zip" | head -20
+      - name: Release notes from CHANGELOG.md
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '$0 ~ "^## " v { on = 1; next } /^## / && on { exit } on' CHANGELOG.md > notes.md
+          test -s notes.md
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          files=("dabbasa-${GITHUB_REF_NAME}.zip" "dabbasa-${GITHUB_REF_NAME}.zip.sha256")
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            # Made on GitHub's Releases page: add the files and notes to it.
+            gh release upload "$GITHUB_REF_NAME" "${files[@]}" --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$GITHUB_REF_NAME" --title "Dabbasa ${GITHUB_REF_NAME}" --notes-file notes.md --repo "$GITHUB_REPOSITORY"
+          else
+            gh release create "$GITHUB_REF_NAME" "${files[@]}" --title "Dabbasa ${GITHUB_REF_NAME}" --notes-file notes.md --repo "$GITHUB_REPOSITORY"
+          fi

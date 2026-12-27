@@ -1,0 +1,13 @@
+node_modules/
+dist/
+coverage/
+.env
+.env.local
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+npm-debug.log*
+*.pdf
+!tests/fixtures/*.pdf
+dist-portable/
